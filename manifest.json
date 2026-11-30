@@ -1,0 +1,10 @@
+{
+  "name": "Agility Reaction Trainer",
+  "short_name": "AgilityTrainer",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "description": "Alat bantu latihan reaksi dan kelincahan berbasis audio visual offline."
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#111827">
+  <title>Agility Reaction Trainer</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #111827;
+      color: #ffffff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      transition: background-color 0.08s ease;
+      overflow: hidden;
+    }
+    header { padding: 15px; font-size: 0.9rem; opacity: 0.8; width: 100%; display: flex; justify-content: space-between; }
+    #stimulus-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding: 20px; }
+    #stimulus { font-size: 5.5rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; line-height: 1.1; }
+    #sub-info { font-size: 1.2rem; margin-top: 10px; opacity: 0.85; }
+    .controls {
+      width: 100%;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings { display: flex; justify-content: center; gap: 15px; font-size: 0.95rem; }
+    .settings label { display: flex; flex-direction: column; gap: 4px; }
+    .settings input {
+      width: 75px; padding: 8px; border-radius: 6px; border: none;
+      text-align: center; font-size: 1rem; font-weight: bold;
+    }
+    .buttons { display: flex; gap: 10px; justify-content: center; }
+    button {
+      flex: 1; max-width: 200px; padding: 16px; font-size: 1.2rem;
+      border: none; border-radius: 10px; font-weight: bold; cursor: pointer;
+    }
+    #startBtn { background-color: #22c55e; color: #fff; }
+    #stopBtn { background-color: #ef4444; color: #fff; display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span id="status-badge">Mode Offline Siap</span>
+    <span>Rep: <strong id="rep-count">0</strong></span>
+  </header>
+
+  <div id="stimulus-container">
+    <div id="stimulus">SIAP</div>
+    <div id="sub-info">Tekan MULAI untuk latihan</div>
+  </div>
+
+  <div class="controls">
+    <div class="settings" id="settings-panel">
+      <label>Min Jeda (dtk)
+        <input type="number" id="minDelay" value="1.5" step="0.5" min="0.5">
+      </label>
+      <label>Max Jeda (dtk)
+        <input type="number" id="maxDelay" value="3.5" step="0.5" min="1">
+      </label>
+    </div>
+    <div class="buttons">
+      <button id="startBtn">MULAI</button>
+      <button id="stopBtn">BERHENTI</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
