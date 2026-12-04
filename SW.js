@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agility-trainer-v1';
+const CACHE_NAME = 'agility-trainer-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,7 +6,6 @@ const ASSETS_TO_CACHE = [
   './manifest.json'
 ];
 
-// Tahap Install: Simpan seluruh file ke cache lokal
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -16,7 +15,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Tahap Aktivasi: Bersihkan cache versi lama jika ada pembaruan
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -32,7 +30,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Tahap Fetch: Ambil file dari cache lokal terlebih dahulu (Offline-First)
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
