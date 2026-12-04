@@ -7,30 +7,30 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Konfigurasi 2 Menu Latihan
+// 1. Konfigurasi Menu Latihan dengan File MP3
 const trainingModes = {
   agility: {
     name: "Arah Gerak",
     cues: [
-      { text: "KIRI", color: "#ef4444", freq: 523.25 },   // Merah - C5
-      { text: "KANAN", color: "#3b82f6", freq: 659.25 },  // Biru - E5
-      { text: "MAJU", color: "#22c55e", freq: 783.99 },   // Hijau - G5
-      { text: "MUNDUR", color: "#eab308", freq: 440.00 }  // Kuning - A4
+      { text: "KIRI DEPAN", color: "#ef4444", audio: "./sounds/kiri depan.mp3" },
+      { text: "KANAN DEPAN", color: "#3b82f6", audio: "./sounds/kanan depan.mp3" },
+      { text: "KIRI BELAKANG", color: "#22c55e", audio: "./sounds/kiri belakang.mp3" },
+      { text: "KANAN BELAKANG", color: "#eab308", audio: "./sounds/kanan belakang.mp3" }
     ]
   },
   color: {
     name: "Warna Cone",
     cues: [
-      { text: "MERAH", color: "#ef4444", freq: 440.00 },
-      { text: "BIRU", color: "#3b82f6", freq: 554.37 },
-      { text: "HIJAU", color: "#22c55e", freq: 659.25 },
-      { text: "KUNING", color: "#eab308", freq: 880.00 }
+      { text: "MERAH", color: "#ef4444", audio: "./sounds/merah.mp3" },
+      { text: "BIRU", color: "#3b82f6", audio: "./sounds/biru.mp3" },
+      { text: "HIJAU", color: "#22c55e", audio: "./sounds/hijau.mp3" },
+      { text: "KUNING", color: "#eab308", audio: "./sounds/kuning.mp3" }
     ]
   }
 };
 
 let currentMode = 'agility';
-let audioCtx = null;
+let currentAudio = null; // Menyimpan audio yang sedang diputar
 let timer = null;
 let resetTimer = null;
 let isRunning = false;
@@ -54,33 +54,18 @@ modeButtons.forEach(btn => {
     btn.classList.add('active');
     currentMode = btn.getAttribute('data-mode');
     activeModeLabel.innerText = `Mode: ${trainingModes[currentMode].name}`;
-    playBeep(600, 0.08); // Umpan balik suara klik ringan
   });
 });
 
-// Generator Nada Beep
-function playBeep(frequency, duration = 0.25, type = 'triangle') {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// 2. Fungsi Pemutar File MP3 Instan (Tanpa Delay)
+function playAudio(audioPath) {
+  // Hentikan suara sebelumnya jika masih berbunyi
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-
-  const oscillator = audioCtx.createOscillator();
-  const gainNode = audioCtx.createGain();
-
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
-
-  gainNode.gain.setValueAtTime(0.8, audioCtx.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-
-  oscillator.connect(gainNode);
-  gainNode.connect(audioCtx.destination);
-
-  oscillator.start();
-  oscillator.stop(audioCtx.currentTime + duration);
+  currentAudio = new Audio(audioPath);
+  currentAudio.play().catch(err => console.error("Gagal memutar audio:", err));
 }
 
 // Wake Lock (Layar Anti Mati)
@@ -100,7 +85,7 @@ function releaseWakeLock() {
   }
 }
 
-// Jalankan Stimulus Acak sesuai Mode yang dipilih
+// Jalankan Stimulus Acak
 function triggerCue() {
   if (!isRunning) return;
 
@@ -113,10 +98,11 @@ function triggerCue() {
   repCount++;
   repCountEl.innerText = repCount;
 
+  // Tampilkan visual & putar MP3
   document.body.style.backgroundColor = randomCue.color;
   stimulusEl.innerText = randomCue.text;
   subInfoEl.innerText = "";
-  playBeep(randomCue.freq, 0.3, 'triangle');
+  playAudio(randomCue.audio);
 
   resetTimer = setTimeout(() => {
     if (!isRunning) return;
@@ -141,7 +127,6 @@ startBtn.addEventListener('click', () => {
   document.body.style.backgroundColor = "#111827";
   stimulusEl.innerText = "BERSIAP";
   subInfoEl.innerText = `Latihan: ${trainingModes[currentMode].name}`;
-  playBeep(330, 0.15, 'sine');
 
   timer = setTimeout(triggerCue, 2000);
 });
@@ -150,9 +135,9 @@ stopBtn.addEventListener('click', () => {
   isRunning = false;
   clearTimeout(timer);
   clearTimeout(resetTimer);
+  if (currentAudio) currentAudio.pause();
   releaseWakeLock();
 
-  playBeep(220, 0.4, 'sawtooth');
   document.body.style.backgroundColor = "#111827";
   stimulusEl.innerText = "SELESAI";
   subInfoEl.innerText = `Total repetisi: ${repCount}`;

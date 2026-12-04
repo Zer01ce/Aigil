@@ -1,9 +1,17 @@
-const CACHE_NAME = 'agility-trainer-v2';
+const CACHE_NAME = 'agility-trainer-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './app.js',
-  './manifest.json'
+  './manifest.json',
+  './sounds/kiri depan.mp3',
+  './sounds/kanan depan.mp3',
+  './sounds/kiri belakang.mp3',
+  './sounds/kanan belakang.mp3',
+  './sounds/merah.mp3',
+  './sounds/biru.mp3',
+  './sounds/hijau.mp3',
+  './sounds/kuning.mp3',
 ];
 
 self.addEventListener('install', (event) => {
