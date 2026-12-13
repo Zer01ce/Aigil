@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agility-trainer-v3';
+const CACHE_NAME = 'agility-trainer-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

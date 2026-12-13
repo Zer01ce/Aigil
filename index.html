@@ -6,28 +6,51 @@
   <meta name="theme-color" content="#111827">
   <title>Agility Reaction Trainer</title>
   <link rel="manifest" href="manifest.json">
-  <style>
+    <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       background-color: #111827;
       color: #ffffff;
-      height: 100vh;
+      min-height: 100dvh; /* Menggunakan min-height & dvh agar menyesuaikan layar HP */
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
       text-align: center;
       transition: background-color 0.08s ease;
-      overflow: hidden;
+      overflow-y: auto; /* Mengizinkan scroll atas-bawah */
+      padding-bottom: env(safe-area-inset-bottom, 20px); /* Aman dari tombol navigasi bawah HP */
     }
-    header { padding: 15px; font-size: 0.9rem; opacity: 0.85; width: 100%; display: flex; justify-content: space-between; }
-    #stimulus-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding: 20px; }
-    #stimulus { font-size: 5rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; line-height: 1.1; }
+    header { 
+      padding: 15px; 
+      font-size: 0.9rem; 
+      opacity: 0.85; 
+      width: 100%; 
+      display: flex; 
+      justify-content: space-between; 
+    }
+    #stimulus-container { 
+      flex-grow: 1; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      width: 100%; 
+      padding: 30px 20px; 
+      min-height: 220px; /* Menjaga area teks utama tetap lega */
+    }
+    #stimulus { 
+      font-size: clamp(3.5rem, 15vw, 5.5rem); /* Ukuran font otomatis menyesuaikan lebar layar HP */
+      font-weight: 900; 
+      letter-spacing: 2px; 
+      text-transform: uppercase; 
+      line-height: 1.1; 
+    }
     #sub-info { font-size: 1.15rem; margin-top: 12px; opacity: 0.85; }
     
     .controls {
       width: 100%;
-      padding: 20px;
+      padding: 20px 20px 30px 20px;
       background: rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
