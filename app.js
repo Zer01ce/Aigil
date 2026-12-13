@@ -30,7 +30,8 @@ const trainingModes = {
 };
 
 let currentMode = 'agility';
-let currentAudio = null; // Menyimpan audio yang sedang diputar
+// Gunakan 1 objek Audio tunggal agar izin autoplay tetap terjaga sepanjang sesi
+const audioPlayer = new Audio();
 let timer = null;
 let resetTimer = null;
 let isRunning = false;
@@ -57,15 +58,18 @@ modeButtons.forEach(btn => {
   });
 });
 
-// 2. Fungsi Pemutar File MP3 Instan (Tanpa Delay)
+// 2. Fungsi Pemutar File MP3 Instan
 function playAudio(audioPath) {
-  // Hentikan suara sebelumnya jika masih berbunyi
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-  }
-  currentAudio = new Audio(audioPath);
-  currentAudio.play().catch(err => console.error("Gagal memutar audio:", err));
+  audioPlayer.pause();
+  audioPlayer.currentTime = 0;
+  audioPlayer.volume = 1;
+  // encodeURI memastikan spasi pada nama file (misal "kiri depan.mp3") tetap terbaca aman
+  audioPlayer.src = encodeURI(audioPath);
+  
+  audioPlayer.play().catch(err => {
+    console.error("Gagal memutar audio:", err);
+    subInfoEl.innerText = `Error audio (${audioPath}): ${err.message}`;
+  });
 }
 
 // Wake Lock (Layar Anti Mati)
@@ -122,6 +126,18 @@ startBtn.addEventListener('click', () => {
   setupPanel.style.display = 'none';
   stopBtn.style.display = 'inline-block';
 
+  // UNLOCK AUDIO: Pancing browser HP tepat saat klik terjadi
+  const sampleAudio = trainingModes[currentMode].cues[0].audio;
+  audioPlayer.src = encodeURI(sampleAudio);
+  audioPlayer.volume = 0; // Bisukan sementara saat pancingan
+  audioPlayer.play().then(() => {
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+    audioPlayer.volume = 1; // Kembalikan volume normal untuk cue berikutnya
+  }).catch(err => {
+    console.warn("Unlock audio peringatan:", err);
+  });
+
   requestWakeLock();
   
   document.body.style.backgroundColor = "#111827";
@@ -135,7 +151,8 @@ stopBtn.addEventListener('click', () => {
   isRunning = false;
   clearTimeout(timer);
   clearTimeout(resetTimer);
-  if (currentAudio) currentAudio.pause();
+  audioPlayer.pause();
+  audioPlayer.currentTime = 0;
   releaseWakeLock();
 
   document.body.style.backgroundColor = "#111827";
