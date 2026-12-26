@@ -84,11 +84,28 @@
     }
 
     .settings { display: flex; justify-content: center; gap: 15px; font-size: 0.9rem; }
-    .settings label { display: flex; flex-direction: column; gap: 4px; }
+    .settings label, .athlete-fields label { display: flex; flex-direction: column; gap: 4px; }
     .settings input {
       width: 80px; padding: 8px; border-radius: 6px; border: none;
       text-align: center; font-size: 1rem; font-weight: bold;
     }
+    .athlete-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .athlete-fields input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .athlete-fields input::placeholder { color: #9ca3af; }
 
     .buttons { display: flex; gap: 10px; justify-content: center; }
     .action-btn {
@@ -97,6 +114,118 @@
     }
     #startBtn { background-color: #22c55e; color: #fff; }
     #stopBtn { background-color: #ef4444; color: #fff; display: none; }
+    #responseBtn {
+      background-color: #f59e0b;
+      color: #111827;
+      display: none;
+    }
+    #result-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin: 0 auto;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.75);
+      text-align: left;
+      font-size: 0.85rem;
+      display: none;
+    }
+    #result-panel table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    #result-panel th, #result-panel td {
+      padding: 5px 4px;
+      border-bottom: 1px solid #374151;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .athlete-fields { grid-template-columns: 1fr; }
+    }
+    #stats-panel {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.75);
+    }
+    .stat-card strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 1rem;
+    }
+    #charts-panel {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .chart-box {
+      height: 220px;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.75);
+    }
+    #interpretation-panel {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.75);
+      text-align: left;
+      line-height: 1.5;
+    }
+    #interpretation-panel strong { color: #60a5fa; }
+    .export-buttons {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: none;
+      gap: 10px;
+    }
+    .export-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #374151;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    @media (max-width: 600px) {
+      #stats-panel { grid-template-columns: repeat(2, 1fr); }
+      #charts-panel { grid-template-columns: 1fr; }
+      .chart-box { height: 200px; }
+    }
+    @media print {
+      body { background: #fff !important; color: #111; overflow: visible; }
+      header, .controls .buttons, .athlete-fields, .mode-selector, .settings, .export-buttons { display: none !important; }
+      .controls { background: #fff; padding: 10px; }
+      #result-panel, #stats-panel, #charts-panel, #interpretation-panel {
+        max-width: none;
+        background: #fff;
+        color: #111;
+        border: 1px solid #ccc;
+      }
+      #result-panel, #interpretation-panel { max-height: none; overflow: visible; }
+      #charts-panel { grid-template-columns: repeat(2, 1fr); }
+      .stat-card { border: 1px solid #ccc; }
+      #interpretation-panel strong { color: #111; }
+      canvas { max-height: 220px; }
+    }
   </style>
 </head>
 <body>
@@ -113,6 +242,15 @@
 
   <div class="controls">
     <div id="setup-panel" style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="athlete-fields">
+        <label>Nama atlet
+          <input type="text" id="athleteName" placeholder="Contoh: Budi Santoso" autocomplete="name">
+        </label>
+        <label>Sesi tes
+          <input type="text" id="sessionName" placeholder="Contoh: Tes Awal - Pekan 1">
+        </label>
+      </div>
+
       <!-- Pilihan 2 Menu Latihan -->
       <div class="mode-selector">
         <button type="button" class="mode-btn active" data-mode="agility">1. Arah Gerak</button>
@@ -130,12 +268,53 @@
       </div>
     </div>
 
+    <div id="result-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Percobaan</th>
+            <th>Stimulus</th>
+            <th>Waktu</th>
+          </tr>
+        </thead>
+        <tbody id="resultRows"></tbody>
+      </table>
+    </div>
+
+    <div id="stats-panel">
+      <div class="stat-card">Rata-rata<strong id="averageStat">-</strong></div>
+      <div class="stat-card">Terbaik<strong id="bestStat">-</strong></div>
+      <div class="stat-card">Terlambat<strong id="worstStat">-</strong></div>
+      <div class="stat-card">Median<strong id="medianStat">-</strong></div>
+    </div>
+
+    <div id="charts-panel">
+      <div class="chart-box">
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="distributionChart"></canvas>
+      </div>
+    </div>
+
+    <div id="interpretation-panel">
+      <strong id="interpretationCategory">Interpretasi:</strong>
+      <div id="interpretationText"></div>
+    </div>
+
+    <div class="export-buttons" id="export-buttons">
+      <button type="button" class="export-btn" id="exportCsvBtn">Unduh CSV</button>
+      <button type="button" class="export-btn" id="exportPdfBtn">Ekspor PDF</button>
+    </div>
+
     <div class="buttons">
       <button id="startBtn" class="action-btn">MULAI</button>
+      <button id="responseBtn" class="action-btn">RESPON</button>
       <button id="stopBtn" class="action-btn">BERHENTI</button>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
